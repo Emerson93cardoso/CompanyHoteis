@@ -1,24 +1,27 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
-    <head>
-        <meta charset="UTF-8">
-        <title> Cadastro Hotel </title>
-    </head>
-    <body>
-        <h1> Cadastro de Hotel </h1>
-         <form method="post" action="/hotel/cadastrar" th:object="${hotel}">
-            <p> Nome:</p>
-            <input type="text" name="nome" th:field="*{nome}"/>
-            <p th:if="${#fields.hasErrors('nome')}" th:errors="*{nome}"></p>
-            <p> Email: </p>
-            <input type="text" name="email" th:field="*{email}"/>
-            <p th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></p>
-            <p> Telefone: </p>
-            <input type="text" name="telefone" th:field="*{telefone}"/>
-             <p th:if="${#fields.hasErrors('telefone')}" th:errors="*{telefone}"></p>
-            <br> <br>
-            <button type="submit"> CADASTRAR </button>
-        </form>
-        <br>
-    </body>
+<head th:replace="~{layout :: head('Cadastrar hotel')}"></head>
+<body>
+<header th:replace="~{layout :: header('hoteis')}"></header>
+<main class="wrap small" id="conteudo">
+    <a class="back" href="/hotel/listar"><svg><use href="/icons.svg#back"/></svg>Todos os hotéis</a>
+    <form class="panel editor" method="post" action="/hotel/cadastrar" th:object="${hotel}">
+        <h1>Cadastrar hotel</h1>
+        <p>Informe os dados de contato. Você poderá adicionar endereços depois.</p>
+        <label>Nome do hotel
+            <input th:field="*{nome}" required maxlength="255" autocomplete="organization" placeholder="Ex. Hotel Atlântico">
+            <small th:errors="*{nome}"></small>
+        </label>
+        <label>E-mail
+            <input th:field="*{email}" required maxlength="255" type="email" autocomplete="email" placeholder="contato@hotel.com.br">
+            <small th:errors="*{email}"></small>
+        </label>
+        <label>Telefone
+            <input th:field="*{telefone}" required maxlength="255" type="tel" autocomplete="tel" placeholder="(21) 98765-4321">
+            <small th:errors="*{telefone}"></small>
+        </label>
+        <div class="actions"><a href="/hotel/listar">Cancelar</a><button class="primary">Cadastrar hotel</button></div>
+    </form>
+</main>
+</body>
 </html>

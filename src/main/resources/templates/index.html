@@ -1,14 +1,75 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
-    <head>
-        <meta charset="UTF-8">
-        <title> Company Hoteis </title>
-    </head>
-    <body>
-        <h1> Company Hoteis </h1>
-        <br> <br>
-        <a href="/hotel/listar"> Listar </a>
-        <br> <br>
-        <a href="/hotel/cadastrar"> Cadastrar </a>
-    </body>
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head(${pagina == 'inicio' ? 'Início' : (pagina == 'favoritos' ? 'Favoritos' : 'Hotéis')})}"></head>
+<body>
+<header th:replace="~{layout :: header(${pagina})}"></header>
+<main class="wrap" id="conteudo">
+    <section class="hero" th:if="${pagina == 'inicio'}">
+        <div class="ornament" aria-hidden="true">★ ★ ★</div>
+        <h1>Gestão de hotéis</h1>
+        <p>Organize seus hotéis, contatos e endereços em um só lugar.</p>
+        <a class="primary" href="/hotel/cadastrar"><svg><use href="/icons.svg#plus"/></svg>Cadastrar hotel</a>
+    </section>
+    <div class="heading" th:unless="${pagina == 'inicio'}">
+        <h1 th:text="${pagina == 'favoritos' ? 'Favoritos' : 'Todos os hotéis'}"></h1>
+        <a class="primary" href="/hotel/cadastrar"><svg><use href="/icons.svg#plus"/></svg>Cadastrar hotel</a>
+    </div>
+    <div class="panel empty" th:if="${indisponivel}">
+        <h2>Não foi possível carregar os hotéis</h2>
+        <a class="text-link" href="/">Tentar novamente</a>
+    </div>
+    <section id="catalog" th:unless="${indisponivel}" th:attr="data-page=${pagina}" aria-label="Catálogo de hotéis">
+        <div class="toolbar">
+            <h2><span th:text="${pagina == 'inicio' ? 'Meus hotéis' : 'Resultados'}"></span>
+                <span class="count" id="count" aria-live="polite" th:text="${#lists.size(listaHoteis)}"></span>
+            </h2>
+            <div class="tools">
+                <label class="search"><svg><use href="/icons.svg#search"/></svg>
+                    <input type="search" id="query" placeholder="Buscar hotéis..." aria-label="Buscar por nome, telefone ou e-mail">
+                </label>
+                <label class="order" title="Ordenar hotéis"><svg><use href="/icons.svg#sort"/></svg>
+                    <select id="order" aria-label="Ordenar hotéis">
+                        <option value="recent">Mais recentes</option>
+                        <option value="old">Mais antigos</option>
+                        <option value="az">Nome A–Z</option>
+                        <option value="za">Nome Z–A</option>
+                    </select>
+                </label>
+                <div class="switch" role="group" aria-label="Visualização">
+                    <button class="icon" id="grid" aria-pressed="true" aria-label="Exibir em grade" title="Grade"><svg><use href="/icons.svg#grid"/></svg></button>
+                    <button class="icon" id="list" aria-pressed="false" aria-label="Exibir em lista" title="Lista"><svg><use href="/icons.svg#list"/></svg></button>
+                </div>
+            </div>
+        </div>
+        <noscript th:if="${pagina == 'favoritos'}">Ative o JavaScript para filtrar seus favoritos. A lista abaixo mostra todos os hotéis.</noscript>
+        <div id="hotels">
+            <article class="panel hotel" th:each="h : ${listaHoteis}">
+                <div class="tile"><svg><use href="/icons.svg#hotel"/></svg></div>
+                <h3><a th:href="|/hotel/${h.id}/detalhes|" th:text="${h.nome}"></a></h3>
+                <button th:replace="~{layout :: favorite(${h})}"></button>
+                <div th:replace="~{layout :: contacts(${h})}"></div>
+                <a class="text-link" th:href="|/hotel/${h.id}/detalhes|">Ver detalhes <svg><use href="/icons.svg#right"/></svg></a>
+            </article>
+        </div>
+        <div class="panel empty" id="empty" th:hidden="${!#lists.isEmpty(listaHoteis)}">
+            <img src="/sino.svg" alt="" width="150" height="100">
+            <h3>Nenhum hotel cadastrado</h3>
+            <p>Cadastre seu primeiro hotel para começar.</p>
+            <a class="text-link" href="/hotel/cadastrar">Cadastrar hotel <svg><use href="/icons.svg#right"/></svg></a>
+        </div>
+        <div class="panel empty" id="no-favorites" hidden>
+            <svg><use href="/icons.svg#heart"/></svg>
+            <h3>Você ainda não tem favoritos</h3>
+            <p>Toque no coração de um hotel para salvá-lo neste navegador.</p>
+            <a class="text-link" href="/hotel/listar">Ver hotéis <svg><use href="/icons.svg#right"/></svg></a>
+        </div>
+        <div class="panel empty" id="no-matches" hidden>
+            <svg><use href="/icons.svg#search"/></svg>
+            <h3>Nenhum hotel encontrado</h3>
+            <p>Experimente outro nome, e-mail ou telefone.</p>
+            <button class="text-link" id="clear">Limpar busca</button>
+        </div>
+    </section>
+</main>
+</body>
 </html>

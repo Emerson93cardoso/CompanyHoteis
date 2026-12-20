@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" th:fragment="form(edit)" th:with="title=${edit ? 'Editar endereço' : 'Adicionar endereço'}">
+<head th:replace="~{layout :: head(${title})}"></head>
+<body>
+<header th:replace="~{layout :: header('hoteis')}"></header>
+<main class="wrap small" id="conteudo" th:with="back=${endereco.idHotel == null ? '/hotel/listar' : '/hotel/' + endereco.idHotel + '/detalhes'}">
+    <a class="back" th:href="${back}"><svg><use href="/icons.svg#back"/></svg>Voltar ao hotel</a>
+    <form class="panel editor" method="post" th:action="${edit ? '/hotel/get-endereco' : '/hotel/cadastrar/endereco'}" th:object="${endereco}">
+        <h1 th:text="${title}"></h1>
+        <input type="hidden" th:if="${edit}" th:field="*{id}">
+        <input type="hidden" th:field="*{idHotel}">
+        <small th:errors="*{idHotel}"></small>
+        <div class="fields">
+            <label>Logradouro<input th:field="*{logradouro}" required maxlength="255" placeholder="Rua, avenida ou praça"><small th:errors="*{logradouro}"></small></label>
+            <label>Número<input th:field="*{numero}" type="number" required max="2147483647" placeholder="123"><small th:errors="*{numero}"></small></label>
+            <label>Complemento<input th:field="*{complemento}" required maxlength="255" placeholder="Bloco, andar ou referência"><small th:errors="*{complemento}"></small></label>
+            <label>CEP<input th:field="*{cep}" required maxlength="255" inputmode="numeric" autocomplete="postal-code" placeholder="00000-000"><small th:errors="*{cep}"></small></label>
+            <label>Estado<input th:field="*{estado}" required maxlength="255" autocomplete="address-level1" placeholder="Rio de Janeiro"><small th:errors="*{estado}"></small></label>
+            <label>UF<input th:field="*{uf}" required maxlength="255" placeholder="RJ"><small th:errors="*{uf}"></small></label>
+        </div>
+        <div class="actions"><a th:href="${back}">Cancelar</a><button class="primary" th:text="${edit ? 'Salvar alterações' : 'Adicionar endereço'}"></button></div>
+    </form>
+</main>
+</body>
+</html>
