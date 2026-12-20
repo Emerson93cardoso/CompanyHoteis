@@ -100,12 +100,30 @@ class HotelIntegrationTest {
 
     @Test
     void homeAndHotelRegistration() throws Exception {
-        assertThat(request("/", null, 200).body()).contains("/hotel/listar");
+        replies.add(new Reply(200, "{\"hoteis\":[]}"));
+        assertThat(request("/", null, 200).body()).contains("/hotel/listar", "Nenhum hotel cadastrado");
+        assertThat(calls.remove().route()).isEqualTo("GET /hotel/listar");
         assertThat(request("/hotel/cadastrar", null, 200).body()).contains("telefone");
         replies.add(new Reply(200, ""));
         assertThat(request("/hotel/cadastrar", "nome=Sol&email=sol%40example.org&telefone=123", 200).body())
                 .contains("sucesso");
         assertPost("/hotel", HOTEL.replace("\"id\":7", "\"id\":null"));
+    }
+
+    @Test
+    void rendersHomeAndFavoritesWithTheSameCatalog() throws Exception {
+        for (String path : new String[]{"/", "/favoritos"}) {
+            replies.add(new Reply(200, "{\"hoteis\":[" + HOTEL + "]}"));
+            assertThat(request(path, null, 200).body())
+                    .contains("/hotel/7/detalhes", "mailto:sol@example.org", "tel:123", "Favoritar Sol");
+        }
+    }
+
+    @Test
+    void homeKeepsNavigationWhenApiIsUnavailable() throws Exception {
+        replies.add(new Reply(503, "private details"));
+        assertThat(request("/", null, 200).body())
+                .contains("Tentar novamente", "/hotel/cadastrar").doesNotContain("private details");
     }
 
     @Test

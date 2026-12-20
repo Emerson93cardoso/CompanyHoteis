@@ -47,8 +47,12 @@ def run():
 
     hotels = {h["nome"]: h["id"] for h in read("/listar")["hoteis"]}
     first, owner = (int(hotels[name]) for name in names)
-    _, listing = request(web + "/hotel/listar")
-    check(all(name in listing for name in names), "Missing hotel in HTML list")
+    for path in ("/", "/hotel/listar", "/favoritos"):
+        _, listing = request(web + path)
+        check(all(name in listing for name in names), f"Missing hotel in {path} catalog data")
+        check('id="query"' in listing and 'class="icon favorite"' in listing, "Missing directory tools")
+    for path in ("/site.js", "/site.css", "/icons.svg"):
+        check(request(web + path)[1], f"Missing asset {path}")
     details = f"{web}/hotel/{owner}/detalhes"
     form = dict(idHotel=owner, logradouro="Rua A", numero=12, complemento="B",
                 estado="Bahia", uf="BA", cep="01234567")
