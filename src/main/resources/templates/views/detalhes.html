@@ -1,6 +1,5 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
-<html lang="en">
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
     <head>
         <meta charset="UTF-8">
         <title>Detalhes</title>
@@ -17,22 +16,23 @@
         <br>
        <table border="2">
             <tr>
-                <th>ID-HOTEL</th>
+                <th>ID DO ENDEREÇO</th>
                 <th>LOGRADOURO</th>
                 <th>NUMERO</th>
                 <th>COMPLEMENTO</th>
                 <th>ESTADO</th>
                 <th>UF</th>
                 <th>CEP</th>
+                <th>Ações</th>
             </tr>
             <tr th:each="endereco: ${listaEnderecos}">
-                <td th:text="${endereco.id}" />
-                <td th:text="${endereco.logradouro}" />
-                <td th:text="${endereco.numero}" />
-                <td th:text="${endereco.complemento}" />
-                <td th:text="${endereco.estado}" />
-                <td th:text="${endereco.uf}" />
-                <td th:text="${endereco.cep}" />
+                <td th:text="${endereco.id}"></td>
+                <td th:text="${endereco.logradouro}"></td>
+                <td th:text="${endereco.numero}"></td>
+                <td th:text="${endereco.complemento}"></td>
+                <td th:text="${endereco.estado}"></td>
+                <td th:text="${endereco.uf}"></td>
+                <td th:text="${endereco.cep}"></td>
                 <td>
                     <a th:href="${'/hotel/' + endereco.idHotel + '/get-endereco/' + endereco.id}"> Editar </a>
                 </td>

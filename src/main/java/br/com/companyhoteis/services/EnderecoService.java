@@ -1,33 +1,32 @@
 package br.com.companyhoteis.services;
 
 import br.com.companyhoteis.domain.Endereco;
-import br.com.companyhoteis.repository.EnderecoRepository;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Component;
+import java.util.Objects;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
-import java.util.List;
-
-@Component
+@Service
 public class EnderecoService {
+    private final ServiceHoteisClient client;
 
-    @Autowired
-    private EnderecoRepository enderecoRepository;
-
-
-    public void salvarEndereco(Endereco endereco) {
-        enderecoRepository.salvarEndereco(endereco);
+    public EnderecoService(ServiceHoteisClient client) {
+        this.client = client;
     }
 
-
-    public List<Endereco> listaByIdEndereco(Long id) {
-        return enderecoRepository.listaByIdEndereco(id);
+    public Endereco buscar(Long hotelId, Long id) {
+        if (id == null || hotelId == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+        }
+        Endereco atual = client.endereco(id);
+        if (!Objects.equals(id, atual.getId()) || !Objects.equals(hotelId, atual.getIdHotel())) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        }
+        return atual;
     }
 
-    public Endereco getEndereco(Long id) {
-        return enderecoRepository.getEndereco(id);
-    }
-
-    public void updateEndereco(Endereco endereco) {
-        enderecoRepository.updateEndereco(endereco);
+    public void atualizar(Endereco endereco) {
+        buscar(endereco.getIdHotel(), endereco.getId());
+        client.atualizarEndereco(endereco);
     }
 }

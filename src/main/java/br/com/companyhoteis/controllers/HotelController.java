@@ -3,25 +3,27 @@ package br.com.companyhoteis.controllers;
 import br.com.companyhoteis.domain.Endereco;
 import br.com.companyhoteis.domain.Hotel;
 import br.com.companyhoteis.services.EnderecoService;
-import br.com.companyhoteis.services.HotelService;
-import org.springframework.beans.factory.annotation.Autowired;
+import br.com.companyhoteis.services.ServiceHoteisClient;
+import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
-import org.springframework.web.bind.annotation.*;
-
-import jakarta.validation.Valid;
-import java.util.List;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
 
 @Controller
 @RequestMapping("/hotel")
 public class HotelController {
+    private final ServiceHoteisClient client;
+    private final EnderecoService enderecos;
 
-    @Autowired
-    private HotelService hotelService;
-
-    @Autowired
-    private EnderecoService enderecoService;
+    public HotelController(ServiceHoteisClient client, EnderecoService enderecos) {
+        this.client = client;
+        this.enderecos = enderecos;
+    }
 
     @GetMapping("/cadastrar")
     public String cadastrarHotel(Model model) {
@@ -34,52 +36,54 @@ public class HotelController {
         if (result.hasErrors()) {
             return "views/cadastro-hotel";
         }
-        hotelService.salvarHotel(hotel);
+        hotel.setId(null);
+        client.salvarHotel(hotel);
         return "views/sucesso";
     }
 
     @GetMapping("/listar")
     public String listarHoteis(Model model) {
-        List<Hotel> listaHoteis = hotelService.listarHoteis();
-        model.addAttribute("listaHoteis", listaHoteis);
+        model.addAttribute("listaHoteis", client.listarHoteis());
         return "views/lista-hoteis";
     }
 
     @GetMapping("/{id}/detalhes")
-    public String detalhesHotel(@PathVariable("id") Long id, Model model) {
-        Hotel hotel = hotelService.detalhes(id);
-        List<Endereco> endereco = enderecoService.listaByIdEndereco(id);
-        model.addAttribute("hotel", hotel);
-        model.addAttribute("listaEnderecos", endereco);
+    public String detalhesHotel(@PathVariable long id, Model model) {
+        model.addAttribute("hotel", client.detalhes(id));
+        model.addAttribute("listaEnderecos", client.enderecos(id));
         return "views/detalhes";
     }
 
     @GetMapping("/cadastrar/{id}/endereco")
-    public String cadastroEndereco(@PathVariable("id") Long id, Model model) {
-        model.addAttribute("endereco", new Endereco());
-        model.addAttribute("id_hotel", id);
+    public String cadastroEndereco(@PathVariable long id, Model model) {
+        Endereco endereco = new Endereco();
+        endereco.setIdHotel(id);
+        model.addAttribute("endereco", endereco);
         return "views/cadastro-endereco";
     }
 
     @PostMapping("/cadastrar/endereco")
-    public String cadastroEndereco(@Valid Endereco endereco, BindingResult rs) {
-        if (rs.hasErrors()) {
+    public String cadastroEndereco(@Valid Endereco endereco, BindingResult result) {
+        if (result.hasErrors()) {
             return "views/cadastro-endereco";
         }
-        enderecoService.salvarEndereco(endereco);
+        endereco.setId(null);
+        client.salvarEndereco(endereco);
         return "views/sucesso";
     }
 
     @GetMapping("/{id}/get-endereco/{idEnd}")
-    public String getEndereco(@PathVariable("idEnd") Long id, Model model) {
-        Endereco endereco = enderecoService.getEndereco(id);
-        model.addAttribute("postEndereco", endereco);
+    public String getEndereco(@PathVariable long id, @PathVariable long idEnd, Model model) {
+        model.addAttribute("postEndereco", enderecos.buscar(id, idEnd));
         return "views/editar-endereco";
     }
 
     @PostMapping("/get-endereco")
-    public String updateEndereco(Endereco endereco) {
-        enderecoService.updateEndereco(endereco);
-        return "views/redirect-detalhes3";
+    public String updateEndereco(@Valid @ModelAttribute("postEndereco") Endereco endereco, BindingResult result) {
+        if (result.hasErrors()) {
+            return "views/editar-endereco";
+        }
+        enderecos.atualizar(endereco);
+        return "redirect:/hotel/" + endereco.getIdHotel() + "/detalhes";
     }
 }

@@ -1,8 +1,7 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
-<html lang="en">
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
     <head>
-
+        <meta charset="UTF-8">
         <title>Editar endereço </title>
     </head>
     <body>
@@ -10,11 +9,14 @@
         <br>
         <form method="post" action="/hotel/get-endereco" th:object="${postEndereco}">
             <input type="hidden" name="id" th:field="*{id}"/>
+            <input type="hidden" th:field="*{idHotel}"/>
+            <span th:errors="*{idHotel}"></span>
             <p> Logradouro: </p>
             <input type="text" name="logradouro" th:field="*{logradouro}"/>
             <span th:if="${#fields.hasErrors('logradouro')}" th:errors="*{logradouro}"> </span>
             <p> Numero: </p>
             <input type="text" name="numero" th:field="*{numero}"/>
+            <span th:errors="*{numero}"></span>
             <p> Complemento </p>
             <input type="text" name="complemento" th:field="*{complemento}"/>
             <span th:if="${#fields.hasErrors('complemento')}" th:errors="*{complemento}"> </span>

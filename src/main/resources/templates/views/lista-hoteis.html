@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
     <head>
         <meta charset="UTF-8">
         <title>Lista Hoteis</title>
@@ -11,13 +11,14 @@
                 <th>ID</th>
                 <th>NOME</th>
                 <th>EMAIL</th>
-                <th>TELONE</th>
+                <th>TELEFONE</th>
+                <th>Ações</th>
             </tr>
             <tr th:each="hotel: ${listaHoteis}">
-                <td th:text="${hotel.id}" />
-                <td th:text="${hotel.nome}" />
-                <td th:text="${hotel.email}" />
-                <td th:text="${hotel.telefone}" />
+                <td th:text="${hotel.id}"></td>
+                <td th:text="${hotel.nome}"></td>
+                <td th:text="${hotel.email}"></td>
+                <td th:text="${hotel.telefone}"></td>
                 <td>
 
                     <a th:href="${'/hotel/' + hotel.id + '/detalhes' }"> Detalhes </a>
