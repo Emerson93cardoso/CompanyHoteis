@@ -1,0 +1,33 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [master, main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v5
+      - run: ./gradlew clean build
+      - name: Smoke test the Compose deployment
+        run: |
+          docker compose config --quiet
+          docker compose up --build --detach
+          curl --fail --retry 12 --retry-delay 3 --retry-all-errors http://localhost:8080/actuator/health/readiness
+          curl --fail --silent http://localhost:8080/actuator/prometheus | grep jvm_memory_used > /dev/null
+      - if: failure()
+        run: docker compose logs
+      - if: always()
+        run: docker compose down
