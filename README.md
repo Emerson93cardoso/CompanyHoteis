@@ -4,6 +4,23 @@ CompanyHoteis is a server-rendered, Portuguese-language hotel management applica
 Users can register hotels, browse the hotel list, open a hotel's details, and add or edit its addresses.
 [ServiceHoteis](https://github.com/Emerson93cardoso/ServiceHoteis/tree/d4d62da8db0298060f1fb1d1a66f022549fd90a8) owns the data.
 
+## Using the directory
+
+The home page and `/hotel/listar` share a searchable directory. Search by
+name, email or telephone with or without accents and phone formatting. Sort
+by name or registration order and switch between cards and a compact list.
+Use the heart button to save a hotel to `/favoritos`. Favorites store only
+hotel IDs in browser local storage for the current origin. They do not sync
+between browsers, hosts or ports. Changing the underlying database can
+associate saved IDs with different hotels.
+
+Open a hotel to call, email or manage its addresses. The copy button uses
+the browser clipboard when available. Search, sorting, layout switching,
+favorites and copying require JavaScript. The forms use server-side MVC.
+DM Sans and Fraunces are served locally with their licenses in
+`src/main/resources/static/fonts`. The coastal illustration is original
+AI-generated artwork.
+
 ## Start the entire stack
 
 From this repository, with Docker Compose v2.20+ and BuildKit, run the following command.
