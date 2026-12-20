@@ -1,44 +1,36 @@
-<!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
-<html lang="en">
-    <head>
-        <meta charset="UTF-8">
-        <title>Detalhes</title>
-    </head>
-    <body>
-        <h1> Detalhes </h1>
-        <hr/>
-        <p>Nome: [[${hotel.nome}]]</p>
-        <p>Email: [[${hotel.email}]]</p>
-        <p>Telefone: [[${hotel.telefone}]]</p>
-        <hr />
-
-    <h2>Endereços:</h2>
-        <br>
-       <table border="2">
-            <tr>
-                <th>ID-HOTEL</th>
-                <th>LOGRADOURO</th>
-                <th>NUMERO</th>
-                <th>COMPLEMENTO</th>
-                <th>ESTADO</th>
-                <th>UF</th>
-                <th>CEP</th>
-            </tr>
-            <tr th:each="endereco: ${listaEnderecos}">
-                <td th:text="${endereco.id}" />
-                <td th:text="${endereco.logradouro}" />
-                <td th:text="${endereco.numero}" />
-                <td th:text="${endereco.complemento}" />
-                <td th:text="${endereco.estado}" />
-                <td th:text="${endereco.uf}" />
-                <td th:text="${endereco.cep}" />
-                <td>
-                    <a th:href="${'/hotel/' + endereco.idHotel + '/get-endereco/' + endereco.id}"> Editar </a>
-                </td>
-            </tr>
-       </table>
-        <br> <br>
-        <a th:href="${'/hotel/cadastrar/'+ hotel.id + '/endereco'}"> Cadastrar </a>
-    </body>
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head(${hotel.nome})}"></head>
+<body>
+<header th:replace="~{layout :: header('hoteis')}"></header>
+<main class="wrap narrow" id="conteudo">
+    <a class="back" href="/hotel/listar"><svg><use href="/icons.svg#back"/></svg>Todos os hotéis</a>
+    <section class="panel identity">
+        <div class="tile"><svg><use href="/icons.svg#hotel"/></svg></div>
+        <h1 th:text="${hotel.nome}"></h1>
+        <button th:replace="~{layout :: favorite(${hotel})}"></button>
+        <div th:replace="~{layout :: contacts(${hotel})}"></div>
+    </section>
+    <div class="heading">
+        <h2>Endereços <span class="count" th:text="${#lists.size(listaEnderecos)}"></span></h2>
+        <a class="primary" th:href="|/hotel/cadastrar/${hotel.id}/endereco|"><svg><use href="/icons.svg#plus"/></svg>Adicionar endereço</a>
+    </div>
+    <section class="panel empty" th:if="${#lists.isEmpty(listaEnderecos)}">
+        <svg><use href="/icons.svg#pin"/></svg>
+        <h3>Nenhum endereço cadastrado</h3>
+        <p>Adicione o primeiro endereço deste hotel.</p>
+    </section>
+    <article class="panel address" th:each="e : ${listaEnderecos}">
+        <div class="tile"><svg><use href="/icons.svg#pin"/></svg></div>
+        <div>
+            <h3 th:text="|${e.logradouro}, ${e.numero}|"></h3>
+            <p th:text="|${e.complemento} · ${e.estado} (${e.uf}) · CEP ${e.cep}|"></p>
+        </div>
+        <div class="actions">
+            <button class="icon copy" title="Copiar endereço" aria-label="Copiar endereço"><svg><use href="/icons.svg#copy"/></svg></button>
+            <a class="text-link" th:href="|/hotel/${hotel.id}/get-endereco/${e.id}|"><svg><use href="/icons.svg#edit"/></svg>Editar</a>
+        </div>
+    </article>
+</main>
+</body>
 </html>

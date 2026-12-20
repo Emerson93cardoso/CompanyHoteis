@@ -1,19 +1,24 @@
-server:
-  port: 8080
+spring:
+  application:
+    name: company-hoteis
+  http:
+    clients:
+      connect-timeout: 3s
+      read-timeout: 8s
 
 services:
   hotel:
-    host: http://localhost:9090
-    salvar: ${services.hotel.host}/hotel
-    listar: ${services.hotel.host}/hotel/listar
-    detalhes: ${services.hotel.host}/hotel/%s
-    endereco: ${services.hotel.host}/hotel/endereco
-    listarByIdEnderecos: ${services.hotel.host}/hotel/%s/enderecos
-    getEndereco: ${services.hotel.host}/hotel/%s/get-endereco
-    updateEndereco: ${services.hotel.host}/hotel/editar-endereco
+    host: ${SERVICE_HOTEIS_URL:http://localhost:9090}
 
-
-
-
-
-
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+  metrics:
+    tags:
+      application: ${spring.application.name}

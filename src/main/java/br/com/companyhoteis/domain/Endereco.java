@@ -1,23 +1,24 @@
 package br.com.companyhoteis.domain;
 
-import javax.validation.constraints.NotEmpty;
-import javax.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 
 public class Endereco {
 
     private Long id;
+    @NotNull(message = "Hotel obrigatório")
     private Long idHotel;
-    @NotEmpty(message = "Favor preencher logradouro")
+    @NotBlank(message = "Favor preencher logradouro")
     private String logradouro;
     @NotNull(message = "Favor preencher numero")
     private Integer numero;
-    @NotEmpty(message = "Favor preencher complemento")
+    @NotBlank(message = "Favor preencher complemento")
     private String complemento;
-    @NotEmpty(message = "Favor preencher estado")
+    @NotBlank(message = "Favor preencher estado")
     private String estado;
-    @NotEmpty(message = "Favor preencher uf")
+    @NotBlank(message = "Favor preencher uf")
     private String uf;
-    @NotEmpty(message = "Favor preencher cep")
+    @NotBlank(message = "Favor preencher cep")
     private String cep;
 
 

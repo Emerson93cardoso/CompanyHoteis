@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Erro na solicitação')}"></head>
+<body>
+<header th:replace="~{layout :: header('')}"></header>
+<main class="wrap small panel empty result" id="conteudo">
+    <h1>Não foi possível concluir a solicitação</h1>
+    <p>Verifique os dados e tente novamente.</p>
+    <a class="primary" href="/">Voltar ao início</a>
+</main>
+</body>
+</html>

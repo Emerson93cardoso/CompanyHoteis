@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="|${title} · Company Hotéis|"></title>
+    <link rel="icon" href="/marca.svg">
+    <link rel="stylesheet" href="/site.css">
+    <script src="/site.js" defer></script>
+</head>
+<body>
+<header th:fragment="header(active)">
+    <a href="#conteudo" class="skip">Ir para o conteúdo</a>
+    <div class="wrap bar">
+        <a class="brand" href="/"><img src="/marca.svg" width="40" height="40" alt="">Company Hotéis</a>
+        <nav aria-label="Principal">
+            <a href="/" th:attr="aria-current=${active == 'inicio' ? 'page' : null}"><svg><use href="/icons.svg#home"/></svg>Início</a>
+            <a href="/hotel/listar" th:attr="aria-current=${active == 'hoteis' ? 'page' : null}"><svg><use href="/icons.svg#hotel"/></svg>Hotéis</a>
+            <a href="/favoritos" th:attr="aria-current=${active == 'favoritos' ? 'page' : null}"><svg><use href="/icons.svg#heart"/></svg>Favoritos</a>
+        </nav>
+        <button type="button" id="help" class="subtle"><svg><use href="/icons.svg#help"/></svg>Ajuda</button>
+    </div>
+    <dialog id="guide" aria-labelledby="guide-title">
+        <form method="dialog"><button class="icon" aria-label="Fechar"><svg><use href="/icons.svg#close"/></svg></button></form>
+        <h2 id="guide-title">Como usar</h2>
+        <h3>Cadastre um hotel</h3>
+        <p>Informe o nome, o e-mail e o telefone. Depois, abra o hotel na lista para incluir um ou mais endereços.</p>
+        <h3>Encontre um cadastro</h3>
+        <p>Busque por nome, e-mail ou telefone. Use a ordenação para ver primeiro os mais recentes ou organizar por nome.</p>
+        <h3>Guarde seus favoritos</h3>
+        <p>Selecione o coração de um hotel para encontrá-lo na aba Favoritos. A seleção fica salva apenas neste navegador.</p>
+        <a class="primary" href="/hotel/cadastrar">Cadastrar hotel</a>
+    </dialog>
+    <div id="notice" role="status"></div>
+</header>
+<button th:fragment="favorite(h)" class="icon favorite" type="button" th:attr="data-id=${h.id},aria-label=|Favoritar ${h.nome}|" aria-pressed="false">
+    <svg><use href="/icons.svg#heart"/></svg>
+</button>
+<div th:fragment="contacts(h)" class="contacts">
+    <a th:href="|mailto:${h.email}|" class="email"><svg><use href="/icons.svg#mail"/></svg><span th:text="${h.email}"></span></a>
+    <a th:href="|tel:${h.telefone}|" class="phone"><svg><use href="/icons.svg#phone"/></svg><span th:text="${h.telefone}"></span></a>
+</div>
+</body>
+</html>

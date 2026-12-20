@@ -1,10 +1,13 @@
-<!DOCTYPE html>
-<html lang="en">
-    <head>
-        <meta charset="UTF-8">
-        <title>Cadastro</title>
-    </head>
-    <body>
-        <p> Cadastro realizado com sucesso </p>
-    </body>
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Cadastro concluído')}"></head>
+<body>
+<header th:replace="~{layout :: header('hoteis')}"></header>
+<main class="wrap small panel empty result" id="conteudo">
+    <svg><use href="/icons.svg#check"/></svg>
+    <h1 th:text="${hotelId == null ? 'Hotel cadastrado com sucesso' : 'Endereço cadastrado com sucesso'}"></h1>
+    <a class="primary" th:if="${hotelId != null}" th:href="|/hotel/${hotelId}/detalhes|">Voltar ao hotel</a>
+    <a class="primary" th:unless="${hotelId != null}" href="/hotel/listar">Ver hotéis</a>
+</main>
+</body>
 </html>

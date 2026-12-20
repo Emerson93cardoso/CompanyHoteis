@@ -1,18 +1,16 @@
 package br.com.companyhoteis.domain;
 
+import jakarta.validation.constraints.NotBlank;
 
-import javax.validation.constraints.NotEmpty;
-import javax.validation.constraints.NotNull;
-
-public class Hotel extends ListaHotelWrapper {
+public class Hotel {
 
     private Long id;
 
-    @NotEmpty(message = "Favor preencher o nome")
+    @NotBlank(message = "Favor preencher o nome")
     private String nome;
-    @NotEmpty(message = "Favor preencher o email")
+    @NotBlank(message = "Favor preencher o email")
     private String email;
-    @NotNull(message = "Favor preencher o telefone")
+    @NotBlank(message = "Favor preencher o telefone")
     private String telefone;
 
     public Long getId() {
