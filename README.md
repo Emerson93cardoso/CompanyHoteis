@@ -2,7 +2,58 @@
 
 CompanyHoteis is a server-rendered, Portuguese-language hotel management application.
 Users can register hotels, browse the hotel list, open a hotel's details, and add or edit its addresses.
-[ServiceHoteis](https://github.com/Emerson93cardoso/ServiceHoteis/tree/a9ebfcf) owns the data.
+[ServiceHoteis](https://github.com/Emerson93cardoso/ServiceHoteis/tree/d4d62da8db0298060f1fb1d1a66f022549fd90a8) owns the data.
+
+## Start the entire stack
+
+From this repository, with Docker Compose v2.20+ and BuildKit, run the following command.
+
+```sh
+docker compose up --build --wait
+```
+
+Open [CompanyHoteis](http://127.0.0.1:8080/) and register a hotel. The first build
+needs network access for the pinned ServiceHoteis Git revision, images and Gradle
+dependencies. No separate API checkout, JDK, database or .env file is required.
+Compose waits for MySQL, the API and then the UI to become healthy.
+
+| Component | Host access | Container connection |
+| --- | --- | --- |
+| CompanyHoteis | [UI](http://127.0.0.1:8080/) | company-hoteis:8080 |
+| ServiceHoteis | [Readiness](http://127.0.0.1:9090/actuator/health/readiness) | service-hoteis:9090 |
+| MySQL 8.4 | Private network only | mysql:3306 |
+
+If port 8080 is occupied, use `APP_PORT=18080 docker compose up --build --wait`
+and open [port 18080](http://127.0.0.1:18080/). API_PORT independently changes the
+published API port. Neither override changes container-to-container traffic.
+
+To use local API changes, point SERVICE_HOTEIS_CONTEXT to the directory with the
+ServiceHoteis Dockerfile. For sibling checkouts, run this from CompanyHoteis.
+
+```sh
+SERVICE_HOTEIS_CONTEXT=../ServiceHoteis docker compose up --build --wait
+```
+
+Use the same overrides on subsequent starts. Check status with `docker compose ps`
+and stop with `docker compose down`. The mysql-data and db-config volumes retain
+the database and its generated application password. Keep them together. Only
+MySQL and the API mount db-config. The API reads it through Spring config trees.
+This local stack is independent of the standalone ServiceHoteis database.
+
+### End-to-end check
+
+On a disposable running stack, run `python3 scripts/e2e.py` from this directory
+with Python 3.9+. It discovers the published ports, checks both readiness and
+metrics endpoints, creates two hotels via the web forms, adds and edits an
+address and verifies the redirect, hotel isolation, API payload and stored MySQL
+row. The test leaves its records in the database and can run repeatedly.
+
+### Web UI only
+
+For an existing API, run `docker compose -f compose.web.yaml up --build --wait`.
+The default API URL is http://host.docker.internal:9090. Override it with
+SERVICE_HOTEIS_URL if needed. Use `docker compose -f compose.web.yaml down`
+to stop this mode before switching to the integrated stack.
 
 ## Run locally
 
@@ -20,23 +71,6 @@ without the /hotel suffix. The default is http://localhost:9090. Spring's
 SERVICES_HOTEL_HOST also overrides the host. The executable artifact is
 `build/libs/company-hoteis.jar`.
 
-## Run with Docker Compose
-
-Docker Compose builds the application from source using a Java 21 JDK stage.
-The runtime uses a non-root Java 21 JRE. Only the web application runs in this stack.
-
-```sh
-docker compose up --build -d
-docker compose logs -f company-hoteis
-# Press Ctrl+C to stop following the logs
-docker compose down
-```
-
-The default host binding is 127.0.0.1:8080. Change it with APP_PORT.
-Compose reaches ServiceHoteis on http://host.docker.internal:9090 by default.
-Ensure the service listens on an interface reachable from Docker. For a remote
-deployment, supply SERVICE_HOTEIS_URL with a URL reachable from inside the container.
-
 ## Architecture
 
 ```mermaid
@@ -48,7 +82,7 @@ flowchart LR
     MVC -->|edit| Ownership[EnderecoService]
     Ownership -->|verify owner and update| Client
     Client -->|RestClient JSON| API[ServiceHoteis]
-    API --> DB[(Service database)]
+    API --> DB[(MySQL 8.4)]
     Monitor[Prometheus] -->|scrape| Actuator[Actuator and Micrometer]
 ```
 
@@ -102,7 +136,7 @@ Empty required responses and other upstream failures return 502.
 `./gradlew test` runs JUnit tests for ownership checks and full HTTP tests with
 embedded Tomcat and an isolated ServiceHoteis stub. No external database, Docker
 or running API is needed for these tests. Open `build/reports/tests/test/index.html`
-for results. GitHub Actions runs a clean build and a Compose smoke test on pull
+for results. GitHub Actions runs a clean build and the full Compose end-to-end check on pull
 requests and pushes to master or main.
 
 ```sh
